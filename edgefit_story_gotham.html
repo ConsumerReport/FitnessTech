@@ -328,7 +328,7 @@ button:disabled{opacity:.35;cursor:not-allowed;transform:none}
 <div class="feature-grid">
 <article class="feature-card">
 <div class="feature-art has-image"><img alt="Example workout logging interface" src="https://consumerreport.github.io/FitnessTech/pictures/croped-app-features/workout-input.png"/><div class="art-prompt">Add image · Exercise logging</div></div>
-<div><h3>Flexible Exercise Logging</h3><p>Log sessions using the format that fits the movement: time-based, repetition-based, weight-based, or combined weight-and-time entries. Review training history and analyze the work completed over time.</p><span class="feature-tag">Time</span><span class="feature-tag">Repetitions</span><span class="feature-tag">Load + duration</span></div>
+<div><h3>Flexible Exercise Logging</h3><p>Log sessions using the format that fits the movement: time-based, repetition-based, weight-based, distance-time-based (for runners to log both distance and time), or combined weight-and-time entries. Review training history and analyze the work completed over time.</p><span class="feature-tag">Time</span><span class="feature-tag">Repetitions</span><span class="feature-tag">Load + duration</span></div>
 </article>
 <article class="feature-card">
 <div class="feature-art has-image" ><img alt="Example training analysis dashboard" src="https://consumerreport.github.io/FitnessTech/pictures/croped-app-features/workout-analysis.png"/><div class="art-prompt">Add image · Training analysis</div></div>
@@ -454,6 +454,22 @@ button:disabled{opacity:.35;cursor:not-allowed;transform:none}
 .faq-answer p{margin:0 0 8px}.faq-answer p:last-child{margin-bottom:0}
 .faq-callout{max-width:940px;margin:18px auto 0;padding:14px 17px;background:#302b23;border-left:4px solid var(--gold);font:12px/1.6 system-ui,sans-serif;color:#f3e8d4}
 @media(max-width:760px){.review-grid{grid-template-columns:1fr}.comparison-shell,.edgefit-faq-shell{margin-left:12px;margin-right:12px;padding:20px 15px}.review-topline{gap:7px}.review-stars{font-size:11px}}
+
+/* Mobile story navigation and unlock transition */
+@media(max-width:800px){
+  #artPage{scroll-margin-top:12px}
+  #app-features{scroll-margin-top:10px}
+}
+#app-features.unlock-enter{
+  animation:featureSlideIn .72s cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes featureSlideIn{
+  from{opacity:0;transform:translateX(72px)}
+  to{opacity:1;transform:translateX(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  #app-features.unlock-enter{animation:none}
+}
 </style>
 <section aria-labelledby="comparison-title" class="comparison-shell" id="fitness-app-comparison">
 <div class="comparison-heading">
@@ -663,15 +679,39 @@ function render(){
  }
  storyPage.classList.remove("page-turn");void storyPage.offsetWidth;storyPage.classList.add("page-turn");
 }
-function move(d){index=Math.max(0,Math.min(comicPages.length-1,index+d));render()}
+function move(d){
+ const previousIndex=index;
+ index=Math.max(0,Math.min(comicPages.length-1,index+d));
+ render();
+ // On phones, keep the active comic illustration in view after advancing pages.
+ if(index!==previousIndex && d>0 && window.matchMedia("(max-width: 800px)").matches){
+  requestAnimationFrame(()=>{
+   const picture=document.getElementById("artPage");
+   if(picture){
+    const top=picture.getBoundingClientRect().top+window.scrollY-12;
+    window.scrollTo({top,behavior:"smooth"});
+   }
+  });
+ }
+}
 previous.addEventListener("click",()=>move(-1));
 next.addEventListener("click",()=>{
  if(index===comicPages.length-1){
   const locked=document.getElementById("lockedContent");
+  const featureArea=document.getElementById("app-features");
   if(locked && locked.hidden){
    locked.hidden=false;
-   // Scroll to the bottom of the newly revealed material.
-   requestAnimationFrame(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"}));
+   // Slide the newly revealed platform section into view, with its intro at the top.
+   requestAnimationFrame(()=>{
+    if(featureArea){
+     featureArea.classList.remove("unlock-enter");
+     void featureArea.offsetWidth;
+     featureArea.classList.add("unlock-enter");
+     featureArea.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+   });
+   next.textContent="Page Unlocked";
+   next.disabled=true;
   }
  }else{
   move(1);
