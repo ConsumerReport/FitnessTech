@@ -702,6 +702,11 @@ next.addEventListener("click",()=>{
   if(locked && locked.hidden){
    locked.hidden=false;
    // Slide the newly revealed platform section into view, with its intro at the top.
+
+   // Scroll to the bottom of the newly revealed material.
+   requestAnimationFrame(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"}));
+  /*
+  // scroll to next element after unlock page
    requestAnimationFrame(()=>{
     if(featureArea){
      featureArea.classList.remove("unlock-enter");
@@ -713,6 +718,7 @@ next.addEventListener("click",()=>{
    next.textContent="Page Unlocked";
    next.disabled=true;
   }
+  */
  }else{
   move(1);
  }
