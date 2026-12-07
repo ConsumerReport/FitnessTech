@@ -172,7 +172,8 @@ footer{border-top:1px solid #ffffff17;padding:22px 0 32px;text-align:center;colo
     const name = document.getElementById("name").value.trim();
     const emailInput = document.getElementById("email");
     const email = emailInput.value.trim();
-    const emailPattern = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/;
+    emailInput.value = email;
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     emailInput.setCustomValidity("");
     if(!name){
       document.getElementById("name").setCustomValidity("Please enter your name.");
