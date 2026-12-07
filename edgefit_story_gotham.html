@@ -2,6 +2,25 @@
 
 <html lang="en">
 <head>
+ <!-- Meta Pixel Code -->
+<script>
+ !function(f,b,e,v,n,t,s)
+ {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+ n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+ if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+ n.queue=[];t=b.createElement(e);t.async=!0;
+ t.src=v;s=b.getElementsByTagName(e)[0];
+ s.parentNode.insertBefore(t,s)}(window, document,'script',
+ 'https://connect.facebook.net/en_US/fbevents.js');
+ fbq('init', '2586778538500845');
+ fbq('track', 'PageView', {
+  site_name: 'edgefit_story_gotham'
+ })
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=2586778538500845&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>What 10 Years of MMA and Software Engineering Taught Me About Broken Workout Plans | Edgefit</title>
@@ -586,13 +605,13 @@ button:disabled{opacity:.35;cursor:not-allowed;transform:none}
 <p class="offer-eyebrow">First offer · Annual membership</p>
 <h3>$250 <small>/ year</small></h3>
 <p>One annual payment for a full year of Edgefit access.</p>
-<a class="offer-button" href="https://edgefit.app/signup">Sign Up Now · $250 / Year</a>
+<a id="firstOffer" class="offer-button" href="https://edgefit.app/signup">Sign Up Now · $250 / Year</a>
 </article>
 <article class="offer-card monthly-offer">
 <p class="offer-eyebrow">Flexible start · Monthly membership</p>
 <h3>$1 <small>first month</small></h3>
 <p>Start for only $1 for your first month, then $30 per month thereafter.</p>
-<a class="offer-button" href="https://edgefit.app/signup">Sign Up Now · $1 First Month</a>
+<a id="secondOffer" class="offer-button" href="https://edgefit.app/signup">Sign Up Now · $1 First Month</a>
 </article>
 </div>
 <article class="godfather-offer">
@@ -697,6 +716,10 @@ function move(d){
 previous.addEventListener("click",()=>move(-1));
 next.addEventListener("click",()=>{
  if(index===comicPages.length-1){
+  fbq('trackCustom', 'clickUnlock', {
+    site_name: 'edgefit_story_gotham',
+    content_name: 'unlockPage'
+  });
   const locked=document.getElementById("lockedContent");
   const featureArea=document.getElementById("app-features");
   if(locked && locked.hidden){
@@ -750,6 +773,10 @@ document.getElementById("loadCreatorVideo").addEventListener("click",()=>{
   creatorVideoFrame.innerHTML="";
   const frame=document.createElement("iframe");frame.src=embed;frame.title="Edgefit creator story video";frame.loading="lazy";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;
   creatorVideoFrame.appendChild(frame);
+  fbq('trackCustom', 'clickVideo', {
+    site_name: 'edgefit_story_gotham',
+    content_name: 'creatorVideo'
+  });
 });
 
 // Duplicate the 16 image cards so the track loops seamlessly back to its start.
@@ -789,6 +816,10 @@ function updateTrialClock(){
   }
 }
 function openTrialModal(){
+ fbq('trackCustom', 'clickTrial', {
+    site_name: 'edgefit_story_gotham',
+    content_name: 'openTrial'
+  });
   getTrialDeadline();trialModal.hidden=false;document.body.style.overflow="hidden";
   updateTrialClock();if(!trialInterval)trialInterval=setInterval(updateTrialClock,250);
   document.getElementById("closeTrial").focus();
@@ -797,12 +828,40 @@ function closeTrialModal(){
   trialModal.hidden=true;document.body.style.overflow="";
   if(trialInterval){clearInterval(trialInterval);trialInterval=null;}
 }
+function firstOfferModal(){
+ fbq('track', 'InitiateCheckout', {
+    site_name: 'edgefit_story_gotham',
+    content_name: 'firstOffer',
+    value: 250.00
+  });
+}
+function secondOfferModal(){
+ fbq('track', 'InitiateCheckout', {
+    site_name: 'edgefit_story_gotham',
+    content_name: 'secondOffer',
+    value: 1.00
+  });
+}
+function trialClaimModal(){
+ fbq('track', 'InitiateCheckout', {
+    site_name: 'edgefit_story_gotham',
+    content_name: 'trialOffer',
+    value: 0.00
+  });
+}
+document.getElementById("firstOffer").addEventListener("click",firstOfferModal);
+document.getElementById("secondOffer").addEventListener("click",secondOfferModal);
+document.getElementById("trialClaim").addEventListener("click",trialClaimModal);
 document.getElementById("openTrial").addEventListener("click",openTrialModal);
 document.getElementById("closeTrial").addEventListener("click",closeTrialModal);
 trialModal.addEventListener("click",e=>{if(e.target===trialModal)closeTrialModal();});
 document.getElementById("exitOffer").addEventListener("click",()=>{
   // A browser may block closing a tab not opened by script; use a blank
   // destination as the immediate exit fallback.
+ fbq('trackCustom', 'clickExit', {
+    site_name: 'edgefit_story_gotham',
+    content_name: 'extitOffer'
+  });
   window.close();
   if(!window.closed)window.location.replace("about:blank");
 });
