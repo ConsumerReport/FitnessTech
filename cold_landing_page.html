@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title></title>
+</head>
+<body style="margin:0;padding:0;overflow:hidden;">
+  <iframe id="frame" style="border:0;width:100vw;height:100vh;display:block;"></iframe>
+
+  <script>
+    const endpoints = [
+      'https://example1.com',
+      'https://example2.com',
+      'https://example3.com'
+    ];
+
+    const randomUrl = endpoints[Math.floor(Math.random() * endpoints.length)];
+    document.getElementById('frame').src = randomUrl;
+  </script>
+</body>
+</html>
