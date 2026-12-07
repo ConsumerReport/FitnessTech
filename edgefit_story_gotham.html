@@ -474,6 +474,20 @@ button:disabled{opacity:.35;cursor:not-allowed;transform:none}
 .faq-callout{max-width:940px;margin:18px auto 0;padding:14px 17px;background:#302b23;border-left:4px solid var(--gold);font:12px/1.6 system-ui,sans-serif;color:#f3e8d4}
 @media(max-width:760px){.review-grid{grid-template-columns:1fr}.comparison-shell,.edgefit-faq-shell{margin-left:12px;margin-right:12px;padding:20px 15px}.review-topline{gap:7px}.review-stars{font-size:11px}}
 
+.nutrition-complaints{margin:28px 0 8px;padding:clamp(18px,3vw,30px);background:#211f1b;border:1px solid #75624b;box-shadow:0 12px 30px #0005}
+.nutrition-complaints-head{max-width:820px;margin:0 auto 22px;text-align:center}
+.nutrition-complaints-head h3{font:900 clamp(23px,3.7vw,35px)/1.08 system-ui,sans-serif;letter-spacing:-.035em;color:#fff7e9;margin:0 0 10px;text-transform:uppercase}
+.nutrition-complaints-head p:last-child{font:14px/1.6 Georgia,serif;color:#c9c0b2;margin:0}
+.nutrition-complaint-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.nutrition-complaint-card{padding:19px;background:#f2eadc;color:#30291f;border-top:4px solid #a83e2f;display:flex;flex-direction:column;align-items:flex-start}
+.nutrition-app{font:1000 17px system-ui,sans-serif;color:#9b3429;letter-spacing:-.02em}
+.nutrition-complaint-card h4{font:900 15px/1.25 system-ui,sans-serif;margin:10px 0 8px}
+.nutrition-complaint-card p{font:13px/1.6 Georgia,serif;color:#51483c;margin:0 0 12px}
+.complaint-tag{font:800 9px/1.4 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7d382d;background:#ead9cb;padding:6px 8px;margin:auto 0 12px}
+.nutrition-complaint-card a{font:900 11px system-ui,sans-serif;color:#28512d;text-underline-offset:3px}
+.nutrition-disclaimer{font:10px/1.55 system-ui,sans-serif;color:#b8afa1;margin:13px 0 0}
+@media(max-width:760px){.nutrition-complaint-grid{grid-template-columns:1fr}.nutrition-complaint-card{padding:17px}}
+
 /* Mobile story navigation and unlock transition */
 @media(max-width:800px){
   #artPage{scroll-margin-top:12px}
@@ -531,12 +545,48 @@ button:disabled{opacity:.35;cursor:not-allowed;transform:none}
 </table>
 </div>
 <p class="comparison-footnote">The aggregated themes above are summaries of the supplied review analysis, not a statistically representative measure of all users or a claim that every user experiences these problems. Complaint frequency and platform samples were not independently audited here.</p>
-<div class="edgefit-difference"><h3>What Edgefit is designed to do differently</h3><p>Bring workout programming, nutrition targets, macro planning and progress tracking into one organized experience. Edgefit is built to make the relationship between training, food and progress easier to understand—without requiring you to juggle separate logs and disconnected tools. No app can promise a bug-free experience or specific fitness results, but the goal is a clearer, more manageable process.</p></div>
+<section class="nutrition-complaints" aria-labelledby="nutrition-complaints-title">
+  <div class="nutrition-complaints-head">
+    <p class="comparison-kicker">Nutrition tracker feedback · Public app-store reviews</p>
+    <h3 id="nutrition-complaints-title">When a Food Log Starts Feeling Like an Ad Platform</h3>
+    <p>Nutrition apps solve a real problem—but some users say the experience gets frustrating when ads, paywalls or workflow interruptions get between them and simply logging a meal.</p>
+  </div>
+  <div class="nutrition-complaint-grid">
+    <article class="nutrition-complaint-card">
+      <div class="nutrition-app">MyFitnessPal</div>
+      <h4>Ad overload and barcode-scanner paywall frustration</h4>
+      <p>A Google Play reviewer described the free experience as “bombarded with ads” and objected to barcode scanning being moved behind Premium. The reviewer said the ads interrupted food tracking and that the subscription price made upgrading unattractive.</p>
+      <span class="complaint-tag">Ads · Feature paywalls · Subscription value</span>
+      <a href="https://play.google.com/store/apps/details?id=com.myfitnesspal.android&amp;hl=en_US" target="_blank" rel="noopener noreferrer">Read Google Play reviews ↗</a>
+    </article>
+    <article class="nutrition-complaint-card">
+      <div class="nutrition-app">Lose It!</div>
+      <h4>Ads and premium-gated tools</h4>
+      <p>Google Play identifies the app as containing ads and in-app purchases. Public review-analysis reports also describe user frustration with ad load, paid-feature limits and nutrition-tracking accuracy. Experiences vary by user and version.</p>
+      <span class="complaint-tag">Ads · Premium limits · Tracking concerns</span>
+      <a href="https://play.google.com/store/apps/details?id=com.fitnow.loseit&amp;hl=en_US" target="_blank" rel="noopener noreferrer">Read Google Play reviews ↗</a>
+    </article>
+    <article class="nutrition-complaint-card">
+      <div class="nutrition-app">Cronometer</div>
+      <h4>Advanced nutrition detail, but an ad-supported free tier</h4>
+      <p>Cronometer’s Google Play listing also identifies ads and in-app purchases. For users who want a quieter, unified training-and-nutrition workspace, having to evaluate another ad-supported tracker may be one more compromise.</p>
+      <span class="complaint-tag">Ads · In-app purchases · Separate workflow</span>
+      <a href="https://play.google.com/store/apps/details?id=com.cronometer.android.gold&amp;hl=en_US" target="_blank" rel="noopener noreferrer">Read Google Play reviews ↗</a>
+    </article>
+  </div>
+  <p class="nutrition-disclaimer">These are summaries of publicly visible app-store feedback and store-listing disclosures—not claims that every customer has the same experience. Reviews can change, and app features, pricing and advertising practices may vary by platform, region and subscription tier. Links open the relevant public listings so readers can assess the feedback themselves.</p>
+</section>
+
+<div class="edgefit-difference"><h3>What Edgefit is designed to do differently</h3><p>Edgefit is an all-in-one fitness platform that brings customized workout programming, nutrition planning, macro calculations, grocery organization, workout logs, body metrics and Delta-Y progress analysis into one connected workflow. The platform is designed to reduce app-hopping and help you connect what you train, what you eat and how your measurements change over time. Edgefit currently runs without third-party advertising, so your experience is not interrupted by ad placements. Its broader toolkit is built to support consistency and more informed decisions—not to guarantee a specific physique or outcome. Real results still depend on your plan, execution, recovery and individual circumstances.</p></div>
 </section>
 <section aria-labelledby="edgefit-faq-title" class="edgefit-faq-shell" id="edgefit-faq">
-<div class="faq-heading"><p class="faq-kicker">Straightforward by design</p><h2 id="edgefit-faq-title">How Edgefit Makes Fitness Easier</h2><p>Clear pricing, a simpler workflow and the tools to connect your training and nutrition—without making the process harder than it needs to be.</p></div>
+<div class="faq-heading"><p class="faq-kicker">Straightforward by design</p><h2 id="edgefit-faq-title">How Edgefit Makes Fitness Easier</h2><p>An ad-free experience, an all-in-one training and nutrition toolkit, and practical tools to help you work toward measurable progress.</p></div>
 <div class="faq-list">
 <details><summary>What do I get with Edgefit?</summary><div class="faq-answer"><p>Edgefit brings customized workout programming, nutrition planning, macro calculations and progress logging together in one place. The goal is to help you see how your workouts, nutrition targets and body metrics relate so you can make more informed adjustments.</p></div></details>
+<details><summary>Does Edgefit show ads?</summary><div class="faq-answer"><p><strong>Edgefit currently has zero third-party ads.</strong> There are no third-party advertising placements in the app experience. The focus is on your workouts, nutrition plan and progress records—not serving you ads while you use the platform.</p></div></details>
+<details><summary>Is Edgefit just another calorie counter or workout app?</summary><div class="faq-answer"><p>No. Edgefit is designed as an all-in-one platform rather than a nutrition-only tracker. It combines workout programming, nutrition planning, macro calculations, grocery-list support, workout logging, body-metric tracking and Delta-Y analysis in one connected workflow. Feature availability may depend on your selected plan.</p></div></details>
+<details><summary>How is Edgefit different from MyFitnessPal and other nutrition trackers?</summary><div class="faq-answer"><p>Nutrition-only apps primarily focus on food logging and calorie or nutrient tracking. Edgefit is designed to connect nutrition targets with customized training, workout history and body metrics, so you can review more of the process in one place. MyFitnessPal and other competitors have their own strengths; compare current features and plans before choosing.</p></div></details>
+<details><summary>Can Edgefit guarantee real results?</summary><div class="faq-answer"><p>Edgefit is built to support a more structured, measurable approach by helping you plan, record and review training and nutrition. No app can guarantee weight loss, muscle growth or a particular result. Outcomes depend on consistency, individual needs, recovery, health factors and how the plan is followed.</p></div></details>
 <details><summary>Is Edgefit difficult to set up or use?</summary><div class="faq-answer"><p>Edgefit is designed around a straightforward onboarding process and an organized dashboard. Instead of managing separate notes and spreadsheets for workouts, food and progress, you can keep the key parts of your plan together and review them from one place.</p></div></details>
 <details><summary>How much does Edgefit cost?</summary><div class="faq-answer"><p>The standard monthly offer shown on this page is $1 for the first month, then $30 per month thereafter. The annual membership is $250 per year. Review the plan details and final checkout summary before completing signup so you know which option and billing terms apply.</p></div></details>
 <details><summary>Can I cancel my membership?</summary><div class="faq-answer"><p>For standard monthly and annual memberships, you can request cancellation through your account settings. Cancellation timing and access through the end of a paid period will follow the terms shown in your account and at checkout. The $1 promotional offer described below has a minimum 90-day commitment before cancellation is available.</p></div></details>
