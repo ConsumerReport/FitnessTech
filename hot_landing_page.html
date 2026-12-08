@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title></title>
+</head>
+<body style="margin:0;padding:0;overflow:hidden;">
+  <iframe id="frame" style="border:0;width:100vw;height:100vh;display:block;"></iframe>
+
+  <script>
+ const endpoints = [
+      'https://consumerreport.github.io/FitnessTech/hot-traffic/edgefit_delta_y_adaptive_training_hot_traffic.html',
+      'https://consumerreport.github.io/FitnessTech/hot-traffic/edgefit_hybrid_strength_endurance_funnel.html',
+      'https://consumerreport.github.io/FitnessTech/hot-traffic/edgefit_luxury_black_gold_social_consistency.html',
+      'https://consumerreport.github.io/FitnessTech/hot-traffic/edgefit_progress_audit_guide.html',
+      'https://consumerreport.github.io/FitnessTech/hot-traffic/edgefit_unified_fitness_stack_hot_traffic.html'
+    ];
+
+    const randomUrl = endpoints[Math.floor(Math.random() * endpoints.length)];
+    document.getElementById('frame').src = randomUrl;
+  </script>
+</body>
+</html>
