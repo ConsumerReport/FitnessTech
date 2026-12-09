@@ -40,6 +40,8 @@ footer{text-align:center;border-top:1px solid #ffffff16;padding:23px;color:#7f8d
 @keyframes reveal{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:760px){.hero{padding:38px 0 27px}.form-grid{grid-template-columns:1fr}.benefit-row{grid-template-columns:1fr}.system-grid{grid-template-columns:1fr}.system-card img{height:245px}.workflow-grid{grid-template-columns:1fr 1fr}.value-grid{grid-template-columns:1fr}.value-card img{height:190px}.offer-grid{grid-template-columns:1fr}.offer.featured{transform:none;order:-1}.offer p{min-height:0}.workflow-head{align-items:flex-start;flex-direction:column}.topnote{max-width:140px;text-align:right;line-height:1.3}}
 @media(max-width:480px){.wrap{width:calc(100% - 24px)}.brand{font-size:21px}.brand img{width:37px;height:37px}.step-line{width:24px}.stepper{font-size:8px;gap:6px}.step b{width:22px;height:22px}.hero h1{font-size:39px}.step-two{padding:48px 0}.workflow-grid{grid-template-columns:1fr}.value-card{grid-template-columns:1fr}.value-card img{height:210px}}
+
+#blueprintToast{position:fixed;left:50%;bottom:22px;z-index:9999;transform:translate(-50%,18px);width:min(560px,calc(100% - 28px));padding:14px 17px;border:1px solid #a8f06c88;border-radius:12px;background:#17231a;color:#f5f9ef;box-shadow:0 16px 44px #0008;font-size:13px;font-weight:750;line-height:1.45;opacity:0;visibility:hidden;transition:opacity .25s ease,transform .25s ease,visibility .25s}.toast-visible{opacity:1!important;visibility:visible!important;transform:translate(-50%,0)!important}#blueprintToast a{color:var(--green2);font-weight:950;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -114,6 +116,7 @@ footer{text-align:center;border-top:1px solid #ffffff16;padding:23px;color:#7f8d
 </section>
 </main>
 <footer>© Edgefit.app · Train with intention. Track what changes. Adjust with context.</footer>
+<div id="blueprintToast" role="status" aria-live="polite"></div>
 <script>
 (function(){
  const PDF_URL="https://rafatkhandaker.github.io/Delta-Y-Analysis-Engine-Documentation/light-duty-athlete-blueprint-v3.pdf";
@@ -127,54 +130,109 @@ footer{text-align:center;border-top:1px solid #ffffff16;padding:23px;color:#7f8d
  const stepOneIndicator=document.getElementById("stepIndicator1");
  const nameInput=document.getElementById("name");
  const emailInput=document.getElementById("email");
- function showStatus(message,kind){status.textContent=message;status.className="status show "+kind;}
- nameInput.addEventListener("input",function(){this.setCustomValidity("");});
- emailInput.addEventListener("input",function(){this.setCustomValidity("");});
- async function downloadPdf(){
-  try{
-   const response=await fetch(PDF_URL,{mode:"cors",credentials:"omit"});
-   if(!response.ok)throw new Error("PDF request failed");
-   const blob=await response.blob();
-   const objectUrl=URL.createObjectURL(blob);
-   const a=document.createElement("a");a.href=objectUrl;a.download="light-duty-athlete-blueprint-v3.pdf";
-   document.body.appendChild(a);a.click();a.remove();
-   window.setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
-   return true;
-  }catch(e){downloadLink.classList.add("show");return false;}
- }
- function revealStepTwo(){
-  stepTwo.classList.add("visible");
-  stepTwoIndicator.classList.add("active");
-  stepOneIndicator.classList.remove("active");
-  window.setTimeout(()=>stepTwo.scrollIntoView({behavior:"smooth",block:"start"}),180);
- }
- form.addEventListener("submit",async function(event){
+ const toast=document.getElementById("blueprintToast");
+
+ async function handleBluePrintClick(event){
   event.preventDefault();
+
   const name=nameInput.value.trim();
   const email=emailInput.value.trim();
-  nameInput.value=name;emailInput.value=email;
-  if(!name){nameInput.setCustomValidity("Please enter your name.");nameInput.reportValidity();return;}
+  nameInput.value=name;
+  emailInput.value=email;
+
+  if(!name){
+   nameInput.setCustomValidity("Please enter your name.");
+   nameInput.reportValidity();
+   return;
+  }
+  nameInput.setCustomValidity("");
+
   const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  if(!emailPattern.test(email)){emailInput.setCustomValidity("Please enter a valid email address.");emailInput.reportValidity();return;}
-  button.disabled=true;button.textContent="Securing your PDF…";status.className="status";downloadLink.classList.remove("show");
+  if(!emailPattern.test(email)){
+   emailInput.setCustomValidity("Please enter a valid email address.");
+   emailInput.reportValidity();
+   return;
+  }
+  emailInput.setCustomValidity("");
+
+  button.disabled=true;
+  button.textContent="Securing your PDF…";
+  status.className="status";
+  downloadLink.classList.remove("show");
+  toast.classList.remove("toast-visible");
+
   try{
    const response=await fetch(SHEETDB_URL,{
-    method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+    method:"POST",
+    headers:{"Content-Type":"application/json","Accept":"application/json"},
     body:JSON.stringify({data:[{name:name,email:email}]})
    });
-   let result=null;try{result=await response.json();}catch(e){}
-   if(!response.ok||(result&&result.error))throw new Error((result&&result.error)||"We couldn't save your details. Please try again.");
-   fbq('track','Lead',{content_name:'Light-Duty Athlete Blueprint',content_category:'PDF Lead Magnet'});
-   showStatus("You're in! Your free blueprint is ready. Opening your download and Step 2…","success");
+
+   let result=null;
+   try{result=await response.json();}catch(parseError){}
+   if(!response.ok||(result&&result.error)){
+    throw new Error((result&&result.error)||"We couldn't save your details. Please try again.");
+   }
+
+   if(typeof fbq==="function"){
+    fbq("track","Lead",{
+     content_name:"Light-Duty Athlete Blueprint",
+     content_category:"PDF Lead Magnet"
+    });
+   }
+
    button.textContent="Blueprint Unlocked ✓";
-   const downloaded=await downloadPdf();
-   if(!downloaded)showStatus("Your details are saved. Use the PDF link below to download your blueprint, then explore Step 2.","success");
-   revealStepTwo();
+   status.textContent="Your signup is saved. We're opening your blueprint and unlocking Step 2.";
+   status.className="status show success";
+
+   let downloadStarted=false;
+   try{
+    const pdfResponse=await fetch(PDF_URL,{mode:"cors",credentials:"omit"});
+    if(!pdfResponse.ok)throw new Error("PDF request failed");
+    const pdfBlob=await pdfResponse.blob();
+    const objectUrl=URL.createObjectURL(pdfBlob);
+    const downloadAnchor=document.createElement("a");
+    downloadAnchor.href=objectUrl;
+    downloadAnchor.download="light-duty-athlete-blueprint-v3.pdf";
+    downloadAnchor.style.display="none";
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+    window.setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
+    downloadStarted=true;
+   }catch(downloadError){
+    downloadLink.classList.add("show");
+   }
+
+   stepTwo.classList.add("visible");
+   stepTwoIndicator.classList.add("active");
+   stepOneIndicator.classList.remove("active");
+
+   if(downloadStarted){
+    toast.textContent="Your blueprint download has been started. Step 2 is now unlocked below.";
+    status.textContent="Your blueprint download has been started. Continue below to put the plan into action.";
+   }else{
+    toast.innerHTML='Your signup is saved. Automatic download was blocked—<a href="'+PDF_URL+'" target="_blank" rel="noopener">download the PDF here</a>. Step 2 is now unlocked.';
+    status.textContent="Your details are saved. Use the PDF link below to download your blueprint, then explore Step 2.";
+   }
+   toast.classList.add("toast-visible");
+
+   window.setTimeout(()=>{
+    stepTwo.scrollIntoView({behavior:"smooth",block:"start"});
+   },220);
+
   }catch(error){
-   showStatus(error.message||"Something went wrong. Please check your connection and try again.","error");
-   button.disabled=false;button.textContent="Get My Free Blueprint PDF →";
+   status.textContent=error.message||"Something went wrong. Please check your connection and try again.";
+   status.className="status show error";
+   button.disabled=false;
+   button.textContent="Get My Free Blueprint PDF →";
   }
- });
+ }
+
+ form.addEventListener("submit",handleBluePrintClick);
+ nameInput.addEventListener("input",function(){this.setCustomValidity("");});
+ emailInput.addEventListener("input",function(){this.setCustomValidity("");});
+
  const offers=[
   ["cta_year","annual_offer",250],
   ["cta_month","godfather_offer",1],
@@ -183,7 +241,14 @@ footer{text-align:center;border-top:1px solid #ffffff16;padding:23px;color:#7f8d
  offers.forEach(([id,label,value])=>{
   const el=document.getElementById(id);
   if(el)el.addEventListener("click",function(){
-   fbq('trackCustom','EdgefitOfferClick',{site_name:'edgefit_light_duty_two_step_cold_traffic',content_name:label,value:value,currency:'USD'});
+   if(typeof fbq==="function"){
+    fbq("trackCustom","EdgefitOfferClick",{
+     site_name:"edgefit_light_duty_two_step_cold_traffic",
+     content_name:label,
+     value:value,
+     currency:"USD"
+    });
+   }
   });
  });
 })();
