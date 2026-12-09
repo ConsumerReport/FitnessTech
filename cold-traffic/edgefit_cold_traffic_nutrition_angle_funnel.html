@@ -67,6 +67,8 @@ input:focus{border-color:#6c9c50;box-shadow:0 0 0 3px #b8f36a55}
 .status.show{display:block}.status.success{background:#edf8e6;border:1px solid #a7cf8b;color:#28512c}.status.error{background:#fff0ed;border:1px solid #e4a69a;color:#8e2e21}
 .download-link{display:none;margin-top:14px;text-align:center}.download-link.show{display:block}
 .download-link a{color:#285b2b;font-weight:900;text-decoration:underline;text-underline-offset:4px}
+#gated-content[hidden],#gated-footer[hidden]{display:none!important}
+.download-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:9999;background:#172b3a;color:#fff;padding:14px 20px;border-radius:12px;box-shadow:0 12px 35px #0003;font-size:14px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;width:min(calc(100% - 32px),460px);text-align:center}.download-toast.show{opacity:1;transform:translate(-50%,0)}
 .proof{padding:4px 0 62px}
 .proof-head{text-align:center;max-width:650px;margin:0 auto 24px}
 .proof-head .kicker{justify-content:center}
@@ -139,6 +141,7 @@ footer{background:#e9ece4;border-top:1px solid var(--line);padding:22px 0 30px;t
 </div>
 </section>
 
+<div id="gated-content" hidden>
 <section class="proof">
 <div class="proof-head">
 <div class="kicker">A more complete starting point</div>
@@ -158,30 +161,76 @@ footer{background:#e9ece4;border-top:1px solid var(--line);padding:22px 0 30px;t
 <p>Use the free Edgefit calculator to estimate your daily calorie and macro targets. Turn your training effort into a plan with measurable starting points.</p>
 <a class="calc-button" href="https://edgefit.app/calculator" target="_blank" rel="noopener">✨ Open the Free Edgefit Calculator&nbsp; →</a>
 </section>
-</main>
-<footer><div class="wrap">EDGEFIT · Train with intention. Measure your progress.</div></footer>
-<script>
 
-(function(){
-  const PDF_URL = "https://rafatkhandaker.github.io/Delta-Y-Analysis-Engine-Documentation/light-duty-athlete-blueprint-v3.pdf";
-  const SHEETDB_URL = "https://sheetdb.io/api/v1/dh6f9623uuy9i";
+</div>
+</main>
+<footer id="gated-footer" hidden><div class="wrap">EDGEFIT · Train with intention. Measure your progress.</div></footer>
+<div id="downloadToast" class="download-toast" role="status" aria-live="polite"></div>
+<script>
+const PDF_URL = "https://rafatkhandaker.github.io/Delta-Y-Analysis-Engine-Documentation/light-duty-athlete-blueprint-v3.pdf";
+const SHEETDB_URL = "https://sheetdb.io/api/v1/dh6f9623uuy9i";
+
+async function handleBluePrintClick(event) {
+  if (event) event.preventDefault();
+
   const form = document.getElementById("signupForm");
   const button = document.getElementById("submitButton");
   const status = document.getElementById("status");
   const downloadLink = document.getElementById("downloadLink");
   const manualDownload = document.getElementById("manualDownload");
+  const toast = document.getElementById("downloadToast");
+  const gatedContent = document.getElementById("gated-content");
+  const gatedFooter = document.getElementById("gated-footer");
+  const nameInput = document.getElementById("name");
+  const emailInput = document.getElementById("email");
 
-  function showStatus(message, kind){
+  const showStatus = (message, kind) => {
     status.textContent = message;
     status.className = "status show " + kind;
+  };
+
+  if (!form.reportValidity()) return;
+
+  const name = nameInput.value.trim();
+  const email = emailInput.value.trim();
+  emailInput.value = email;
+  emailInput.setCustomValidity("");
+
+  if (!name) {
+    nameInput.setCustomValidity("Please enter your name.");
+    nameInput.reportValidity();
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    emailInput.setCustomValidity("Please enter a valid email address.");
+    emailInput.reportValidity();
+    return;
   }
 
-  async function startPdfDownload(){
-    // Try a same-page blob download first; if CORS blocks it, expose a direct PDF link.
-    try{
-      const response = await fetch(PDF_URL, {mode:"cors", credentials:"omit"});
-      if(!response.ok) throw new Error("PDF request failed");
-      const blob = await response.blob();
+  button.disabled = true;
+  button.textContent = "Sending your blueprint…";
+  status.className = "status";
+  downloadLink.classList.remove("show");
+
+  try {
+    const response = await fetch(SHEETDB_URL, {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Accept": "application/json"},
+      body: JSON.stringify({data: [{name, email}]})
+    });
+    let result = null;
+    try { result = await response.json(); } catch (e) {}
+    if (!response.ok || (result && result.error)) {
+      throw new Error((result && result.error) || "We couldn't save your signup. Please try again.");
+    }
+
+    showStatus("Thanks! Your signup was received. Preparing your free blueprint…", "success");
+
+    let downloadStarted = false;
+    try {
+      const pdfResponse = await fetch(PDF_URL, {mode: "cors", credentials: "omit"});
+      if (!pdfResponse.ok) throw new Error("PDF request failed");
+      const blob = await pdfResponse.blob();
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = objectUrl;
@@ -189,77 +238,39 @@ footer{background:#e9ece4;border-top:1px solid var(--line);padding:22px 0 30px;t
       document.body.appendChild(link);
       link.click();
       link.remove();
-      setTimeout(()=>URL.revokeObjectURL(objectUrl), 60000);
-      return true;
-    }catch(error){
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+      downloadStarted = true;
+    } catch (downloadError) {
+      manualDownload.href = PDF_URL;
       downloadLink.classList.add("show");
-      return false;
     }
+
+    gatedContent.hidden = false;
+    gatedFooter.hidden = false;
+
+    if (downloadStarted) {
+      showStatus("Your signup is confirmed and your PDF download has started. Your free calculator is now unlocked.", "success");
+      toast.textContent = "Your free blueprint PDF download has started!";
+    } else {
+      showStatus("Your signup is confirmed. Automatic download was blocked, so use the PDF link below. Your free calculator is now unlocked.", "success");
+      toast.textContent = "Your PDF is ready — use the download link if it didn't start automatically.";
+    }
+    toast.classList.add("show");
+
+    const calculator = document.getElementById("calculator-cta");
+    if (calculator) {
+      setTimeout(() => calculator.scrollIntoView({behavior: "smooth", block: "start"}), 450);
+    }
+  } catch (error) {
+    showStatus(error.message || "Something went wrong. Please check your connection and try again.", "error");
+    button.disabled = false;
+    button.textContent = "Send Me the Free Blueprint →";
   }
+}
 
-  document.getElementById("name").addEventListener("input", function(){this.setCustomValidity("");});
-  document.getElementById("email").addEventListener("input", function(){this.setCustomValidity("");});
-
-  form.addEventListener("submit", async function(event){
-    event.preventDefault();
-    if(!form.reportValidity()) return;
-
-    const name = document.getElementById("name").value.trim();
-    const emailInput = document.getElementById("email");
-    const email = emailInput.value.trim();
-    emailInput.value = email;
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    emailInput.setCustomValidity("");
-    if(!name){
-      document.getElementById("name").setCustomValidity("Please enter your name.");
-      document.getElementById("name").reportValidity();
-      return;
-    }
-    if(!emailPattern.test(email)){
-      emailInput.setCustomValidity("Please enter a valid email address.");
-      emailInput.reportValidity();
-      return;
-    }
-    if(!email) return;
-
-    button.disabled = true;
-    button.textContent = "Submitting…";
-    status.className = "status";
-    downloadLink.classList.remove("show");
-
-    try{
-      const response = await fetch(SHEETDB_URL, {
-        method:"POST",
-        headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({data:[{name:name,email:email}]})
-      });
-
-      let result = null;
-      try{ result = await response.json(); }catch(e){}
-      if(!response.ok || (result && result.error)){
-        throw new Error((result && result.error) || "We couldn't save your subscription. Please try again.");
-      }
-
-      showStatus("You're subscribed—thank you! Your free Hybrid Workout & Nutrition PDF is ready. Starting your download now…", "success");
-      button.textContent = "You're subscribed ✓";
-      const downloaded = await startPdfDownload();
-      if(!downloaded){
-        showStatus("You're subscribed—thank you! Automatic download was blocked by the browser. Use the PDF download link below; we're taking you to the free calculator next.", "success");
-      }else{
-        showStatus("Your subscription is confirmed and your free PDF download has started. Scroll down to open the free Edgefit calculator.", "success");
-      }
-      const calculator = document.getElementById("calculator-cta");
-      if(calculator){
-        setTimeout(()=>calculator.scrollIntoView({behavior:"smooth",block:"start"}), 350);
-      }
-    }catch(error){
-      showStatus(error.message || "Something went wrong. Please check your connection and try again.", "error");
-      button.disabled = false;
-      button.textContent = "Subscribe & Unlock My Free PDF →";
-    }
-  });
-})();
-
+document.getElementById("signupForm").addEventListener("submit", handleBluePrintClick);
+document.getElementById("name").addEventListener("input", function(){ this.setCustomValidity(""); });
+document.getElementById("email").addEventListener("input", function(){ this.setCustomValidity(""); });
 </script>
 </body>
 </html>
