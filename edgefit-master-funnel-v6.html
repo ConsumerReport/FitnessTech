@@ -289,7 +289,8 @@ h1{font-size:clamp(2.15rem,5.2vw,4.35rem);line-height:1.04;letter-spacing:-.055e
       <p>Pick an option. We’ll take you to the right next step.</p>
       <div class="choices">
         <button class="choice featured" data-action="annual"><span>I AM READY TO LOCK THE FUCK IN<small>You wont regret a penny of what you spend here, I guarantee it!</small></span><span>→</span></button>
-        <button class="choice" data-action="warm"><span>I NEED TO SEE HOW THIS THING WORKS FIRST!<small>See everything Edgefit has to offer.</small></span><span>→</span></button>
+        <button class="choice" data-action="hot"><span>I'M ALREADY USING SOMETHING, I NEED TO KNOW WHY THIS IS BETTER THAN THAT.<small>See everything Edgefit has to offer.</small></span><span>→</span></button>
+        <button class="choice" data-action="warm"><span>I JUST NEED TO SEE HOW THIS THING WORKS FIRST!<small>Take a sneak peak of edgefit's features</small></span><span>→</span></button>
         <button class="choice" data-action="cold"><span>I AM A LOSER, AND I WASTE MY TIME AT THE GYM — GOING NOWHERE<small>Give me a little more information before I decide</small></span><span>→</span></button>
       </div>
     </div>
@@ -308,7 +309,8 @@ h1{font-size:clamp(2.15rem,5.2vw,4.35rem);line-height:1.04;letter-spacing:-.055e
 (() => {
   const signupUrl = "https://edgefit.app/signup";
   const freeTrialUrl = "https://edgefit.app/signup?promotions=FREE3DAYS";
-  const hotUrl = "https://edgefit.app";
+  const mainUrl = "https://edgefit.app";
+  const hotUrl = "https://consumerreport.github.io/FitnessTech/hot_landing_page.html";
   const warmUrl = "https://consumerreport.github.io/FitnessTech/warm_landing_page.html";
   const coldUrl = "https://consumerreport.github.io/FitnessTech/cold_landing_page.html";
   const activate = document.getElementById("activateBtn");
@@ -374,12 +376,18 @@ h1{font-size:clamp(2.15rem,5.2vw,4.35rem);line-height:1.04;letter-spacing:-.055e
       if (action === "annual") {
         showRedirectMessage(
           "You Wont Regret a Single Penny You Spend Here. I Guarantee You That!",
-          hotUrl,
+          mainUrl,
           "Taking you to the Edgefit proof page…"
         );
-      } else if (action === "warm") {
+      } else if (action === "hot") {
         showRedirectMessage(
           "YOU GOT IT, I'M GOING TO SHOW YOU EVERYTHING THIS BAD BOY'S GOT TO OFFER!",
+          hotUrl,
+          "Show you the full on specs and comparison charts…"
+       );
+      } else if (action === "warm") {
+        showRedirectMessage(
+          "YOU GOT IT, I'M GOING TO SHOW YOU A SNEAK PREVIEW OF ITs FEATURES!",
           warmUrl,
           "Taking you to the Edgefit system tour…"
         );
